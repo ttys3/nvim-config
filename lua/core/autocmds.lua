@@ -77,6 +77,16 @@ autocmd("BufReadPost", {
 	end,
 })
 
+-- no completion popup in prompt buffers (telescope's input line), as nvim-cmp did
+vim.api.nvim_create_autocmd("InsertEnter", {
+	group = vim.api.nvim_create_augroup("user.prompt_nocomplete", { clear = true }),
+	callback = function(args)
+		if vim.bo[args.buf].buftype == "prompt" then
+			vim.bo[args.buf].autocomplete = false
+		end
+	end,
+})
+
 -- strip trailing whitespace on save (markdown uses two trailing spaces as a hard line break)
 local keep_trailing = { markdown = true, diff = true, gitcommit = true }
 autocmd("BufWritePre", {

@@ -76,8 +76,11 @@ opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 opt.foldtext = ""
 opt.foldlevelstart = 99
 
--- insert completion: popup without auto-selecting; `autocomplete` is enabled per LSP buffer
+-- insert completion: popup as you type in every buffer (words from open buffers, like the old
+-- nvim-cmp buffer source); LSP buffers add the omnifunc source in lsp.lua
 opt.completeopt = { "menuone", "noselect", "popup", "fuzzy" }
+opt.autocomplete = true
+opt.complete = ".,w,b"
 
 -- cmdline completion: show the popup as you type (see `:h cmdline-autocompletion`)
 opt.wildmode = { "noselect:lastused", "full" }

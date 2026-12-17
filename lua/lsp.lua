@@ -214,10 +214,9 @@ vim.api.nvim_create_autocmd("LspAttach", {
 			vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = buf }, { bufnr = buf })
 		end, "Toggle inlay hints")
 
-		-- completion: builtin LSP completion + 'autocomplete' (popup as you type, <C-y> to accept)
+		-- completion: builtin LSP completion as the first 'complete' source ('autocomplete' is global)
 		if client:supports_method "textDocument/completion" then
 			vim.lsp.completion.enable(true, client.id, buf)
-			vim.bo[buf].autocomplete = true
 			vim.bo[buf].complete = "o,.,w"
 		end
 
