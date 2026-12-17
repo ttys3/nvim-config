@@ -75,7 +75,9 @@ nvim-pack-lock.json plugin revisions (commit it)
 | gitlinker.nvim | open a permalink of the current line |
 | nvim-lspconfig | server definitions for `vim.lsp.enable()` |
 | markdown-preview.nvim | preview AI-written docs (mermaid included) in the browser |
-| vim-barbaric | switch fcitx5 back to English when leaving insert mode |
+| nvim-autopairs | close brackets / quotes as you type, `end` for lua blocks |
+| nvim-surround | `ys` / `cs` / `ds`: add, change, delete surrounding pairs |
+| vim-barbaric | switch the input method (fcitx5 / macism) back to English when leaving insert mode |
 | nightfox.nvim | colorscheme (nordfox) |
 
 Managing them (or `make pack/u`, `make pack/sync`, `make pack/clean`):
@@ -91,8 +93,8 @@ Managing them (or `make pack/u`, `make pack/sync`, `make pack/clean`):
 | Removed | Builtin replacement |
 | --- | --- |
 | lazy.nvim | `vim.pack` (0.12), `:packupdate` / `:packdel` (0.13) |
-| nvim-cmp, cmp-*, LuaSnip, friendly-snippets, cmp-tabnine | `vim.lsp.completion` + `'autocomplete'` + `vim.snippet`; the old keys (`<Tab>`/`<CR>` accept, `<C-j>`/`<C-k>`, `<C-Space>`, `<C-d>`/`<C-u>` docs) are mapped again. Popup only in LSP buffers; no path / Tabnine source |
-| lsp_signature.nvim | `<C-s>` signature help in insert mode (on demand, not shown automatically while typing) |
+| nvim-cmp, cmp-*, LuaSnip, friendly-snippets, cmp-tabnine | `vim.lsp.completion` + `'autocomplete'` + `vim.snippet`; the old keys (`<Tab>`/`<CR>` accept, `<C-j>`/`<C-k>`, `<C-Space>`, `<C-d>`/`<C-u>` docs) are mapped again. Popup in every buffer (words from open buffers, LSP items first where a server is attached), not in prompt buffers; no Tabnine source |
+| lsp_signature.nvim | `vim.lsp.buf.signature_help()` opened on the server's trigger characters (`(` `,`), refreshed as the cursor moves, closed outside the call (`lua/lsp.lua`); `<C-s>` on demand. No virtual-text parameter hint |
 | inc-rename.nvim | `<leader>r` / `grn` / `<F2>` (rename highlights the symbol, no live preview of other occurrences) |
 | Comment.nvim, nvim-ts-context-commentstring | `gc` / `gcc` (treesitter-aware), plus `gco` / `gcO` / `gcA` in `core/keymaps.lua`; no block comments (`gb`) |
 | mini.bracketed | `[q ]q [b ]b [d ]d ...` default mappings |
@@ -109,8 +111,8 @@ Managing them (or `make pack/u`, `make pack/sync`, `make pack/clean`):
 | custom gomod ftdetect/syntax | builtin `gomod` filetype |
 
 Dropped (no builtin equivalent; coding-oriented or cosmetic): neoscroll.nvim (scroll animation), nvim-dap and friends,
-nvim-spectre, hop.nvim, vim-easy-align, nvim-surround, vim-repeat,
-nvim-autopairs, nvim-lint, crates.nvim, vim-gomodifytags, vim-go-impl,
+nvim-spectre, hop.nvim, vim-easy-align, vim-repeat (nvim-surround repeats with `.` on its own),
+nvim-lint, crates.nvim, vim-gomodifytags, vim-go-impl,
 nvim-colorizer, nvim-miniyank, clipboard-image, todo-comments, nvim-bqf,
 vala.vim, ron.vim, sainnhe/edge.
 
