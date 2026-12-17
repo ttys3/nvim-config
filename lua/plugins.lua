@@ -251,5 +251,6 @@ vim.g.mkdp_auto_close = 0
 vim.g.mkdp_preview_options = { maid = { theme = "neutral" } }
 vim.keymap.set("n", "<leader>md", "<Plug>MarkdownPreview", { desc = "Markdown preview" })
 vim.keymap.set("n", "<leader>mt", "<Plug>MarkdownPreviewToggle", { desc = "Toggle markdown preview" })
+vim.keymap.set("n", "<M-s>", "<Plug>MarkdownPreviewStop", { desc = "Stop markdown preview" })
 
 require("core.term").setup()

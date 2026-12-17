@@ -53,6 +53,54 @@ end, { expr = true, desc = "Next completion item" })
 map("i", "<C-k>", function()
 	return pum() and "<C-p>" or "<C-k>"
 end, { expr = true, desc = "Previous completion item" })
+-- <CR> accepts like nvim-cmp's `confirm { select = true }`
+map("i", "<CR>", function()
+	if pum() then
+		return vim.fn.complete_info({ "selected" }).selected == -1 and "<C-n><C-y>" or "<C-y>"
+	end
+	return "<CR>"
+end, { expr = true, desc = "Accept completion / newline" })
+map("i", "<C-Space>", function()
+	if #vim.lsp.get_clients { bufnr = 0, method = "textDocument/completion" } > 0 then
+		vim.lsp.completion.get()
+	else
+		vim.api.nvim_feedkeys(vim.keycode "<C-n>", "n", false)
+	end
+end, { desc = "Trigger completion" })
+-- scroll the completion documentation window (same directions as the old nvim-cmp maps)
+local function scroll_docs(lines, fallback)
+	return function()
+		local win = pum() and vim.fn.complete_info({ "preview_winid" }).preview_winid
+		if win and win > 0 and vim.api.nvim_win_is_valid(win) then
+			vim.api.nvim_win_call(win, function()
+				vim.cmd(("normal! %d%s"):format(math.abs(lines), vim.keycode(lines > 0 and "<C-e>" or "<C-y>")))
+			end)
+		else
+			vim.api.nvim_feedkeys(vim.keycode(fallback), "n", false)
+		end
+	end
+end
+map("i", "<C-u>", scroll_docs(4, "<C-g>u<C-u>"), { desc = "Scroll completion docs down" })
+map("i", "<C-d>", scroll_docs(-4, "<C-d>"), { desc = "Scroll completion docs up" })
+
+-- comment lines above / below / at end of line (Comment.nvim's gcO / gco / gcA on top of builtin gc)
+map("n", "gco", "o<Esc>Vcx<Esc><Cmd>normal gcc<CR>fxa<BS>", { desc = "Add comment below" })
+map("n", "gcO", "O<Esc>Vcx<Esc><Cmd>normal gcc<CR>fxa<BS>", { desc = "Add comment above" })
+map("n", "gcA", function()
+	local left, right = vim.bo.commentstring:match "^(.-)%%s(.-)$"
+	if not left then
+		return
+	end
+	local line = vim.api.nvim_get_current_line():gsub("%s+$", "")
+	local text = line .. (line == "" and "" or " ") .. left
+	vim.api.nvim_set_current_line(text .. right)
+	vim.api.nvim_win_set_cursor(0, { vim.fn.line ".", #text })
+	if right == "" then
+		vim.cmd "startinsert!"
+	else
+		vim.cmd.startinsert()
+	end
+end, { desc = "Add comment at end of line" })
 
 -- windows
 map("n", "<leader>vs", "<C-w>v<C-w>l", { desc = "Vertical split" })
@@ -126,7 +174,14 @@ map({ "n", "x", "o" }, "<leader>x", "<cmd>qa!<cr>", { desc = "Quit all, discard 
 
 -- files: builtin read-only directory browser (`:h dir`)
 map("n", "-", "<Plug>(nvim-dir-up)", { desc = "Open parent directory" })
-map("n", "<leader>f", "<cmd>edit %:p:h<cr>", { desc = "Browse current file's directory" })
+-- toggles like the old neo-tree mapping: a second press returns to the file
+map("n", "<leader>f", function()
+	if vim.bo.filetype == "directory" and vim.fn.bufexists(0) == 1 then
+		vim.cmd.buffer "#"
+	else
+		vim.cmd.edit(vim.fn.fnameescape(vim.fn.expand "%:p:h"))
+	end
+end, { desc = "Toggle directory listing of the current file" })
 
 -- builtin undo tree (0.12+)
 map("n", "<leader>u", "<cmd>Undotree<cr>", { desc = "Undo tree" })
