@@ -91,7 +91,7 @@ Managing them (or `make pack/u`, `make pack/sync`, `make pack/clean`):
 | Removed | Builtin replacement |
 | --- | --- |
 | lazy.nvim | `vim.pack` (0.12), `:packupdate` / `:packdel` (0.13) |
-| nvim-cmp, cmp-*, LuaSnip, friendly-snippets, cmp-tabnine | `vim.lsp.completion` + `'autocomplete'` + `vim.snippet` |
+| nvim-cmp, cmp-*, LuaSnip, friendly-snippets, cmp-tabnine | `vim.lsp.completion` + `'autocomplete'` + `vim.snippet`, `<Tab>` accepts |
 | lsp_signature.nvim | `<C-s>` signature help in insert mode |
 | inc-rename.nvim | `grn` / `<F2>` (rename highlights the symbol) |
 | Comment.nvim, nvim-ts-context-commentstring | `gc` / `gcc` (treesitter-aware) |
@@ -122,6 +122,8 @@ Leader is `<Space>`. Builtin LSP defaults are kept: `K`, `grn`, `gra`, `grr`,
 
 | Key | Action |
 | --- | --- |
+| `<Tab>` (insert) | accept completion (first item if none selected); else next snippet placeholder |
+| `<C-j>` / `<C-k>` (insert) | next / previous completion item |
 | `<leader><leader>` | find files |
 | `<leader>g` / `<leader>*` | live grep / grep word under cursor |
 | `<leader>b` / `<leader>o` | buffers / recent files |
