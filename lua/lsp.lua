@@ -168,6 +168,8 @@ local function organize_go_imports(client, buf)
 	end
 end
 
+local sig_timers = {} ---@type table<integer, uv.uv_timer_t> debounce timers of the signature popup
+
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = vim.api.nvim_create_augroup("user.lsp_attach", { clear = true }),
 	callback = function(args)
@@ -220,6 +222,84 @@ vim.api.nvim_create_autocmd("LspAttach", {
 			vim.bo[buf].complete = "o,.,w"
 		end
 
+		-- show the signature while typing call arguments (replaces lsp_signature.nvim):
+		-- opens on the server's trigger characters, follows the cursor, closes outside the call
+		local sig = client.server_capabilities.signatureHelpProvider
+		if sig then
+			local triggers = {}
+			for _, c in ipairs(sig.triggerCharacters or {}) do
+				triggers[c] = true
+			end
+			for _, c in ipairs(sig.retriggerCharacters or {}) do
+				triggers[c] = true
+			end
+			local method = "textDocument/signatureHelp"
+			local function float()
+				local win = vim.b[buf].lsp_floating_preview
+				if win and vim.api.nvim_win_is_valid(win) and vim.w[win][method] then
+					return win
+				end
+			end
+			local opts = {
+				focusable = false,
+				silent = true,
+				anchor_bias = "above", -- keep the completion menu below free
+				close_events = { "InsertLeave", "BufHidden" },
+			}
+			local function refresh()
+				if vim.api.nvim_get_current_buf() ~= buf or vim.fn.mode() ~= "i" then
+					return
+				end
+				vim.lsp.buf_request_all(buf, method, function(c)
+					return vim.lsp.util.make_position_params(0, c.offset_encoding)
+				end, function(results)
+					for _, r in pairs(results) do
+						if r.result and r.result.signatures and #r.result.signatures > 0 then
+							vim.lsp.buf.signature_help(opts)
+							return
+						end
+					end
+					local win = float()
+					if win then
+						vim.api.nvim_win_close(win, true)
+					end
+				end)
+			end
+			local group = vim.api.nvim_create_augroup("user.lsp_signature." .. buf, { clear = true })
+			if not sig_timers[buf] then
+				sig_timers[buf] = assert(vim.uv.new_timer())
+				vim.api.nvim_create_autocmd("BufWipeout", {
+					buffer = buf,
+					once = true,
+					callback = function()
+						sig_timers[buf]:close()
+						sig_timers[buf] = nil
+					end,
+				})
+			end
+			local function debounced()
+				sig_timers[buf]:start(100, 0, vim.schedule_wrap(refresh))
+			end
+			vim.api.nvim_create_autocmd("InsertCharPre", {
+				group = group,
+				buffer = buf,
+				callback = function()
+					if triggers[vim.v.char] then
+						debounced()
+					end
+				end,
+			})
+			vim.api.nvim_create_autocmd("CursorMovedI", {
+				group = group,
+				buffer = buf,
+				callback = function()
+					if float() then
+						debounced()
+					end
+				end,
+			})
+		end
+
 		if client:supports_method "textDocument/inlayHint" then
 			vim.lsp.inlay_hint.enable(true, { bufnr = buf })
 		end
@@ -266,6 +346,7 @@ vim.api.nvim_create_autocmd("LspDetach", {
 	group = vim.api.nvim_create_augroup("user.lsp_detach", { clear = true }),
 	callback = function(args)
 		pcall(vim.api.nvim_del_augroup_by_name, "user.lsp_highlight." .. args.buf)
+		pcall(vim.api.nvim_del_augroup_by_name, "user.lsp_signature." .. args.buf)
 	end,
 })
 
