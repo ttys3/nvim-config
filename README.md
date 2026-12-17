@@ -91,25 +91,24 @@ Managing them (or `make pack/u`, `make pack/sync`, `make pack/clean`):
 | Removed | Builtin replacement |
 | --- | --- |
 | lazy.nvim | `vim.pack` (0.12), `:packupdate` / `:packdel` (0.13) |
-| nvim-cmp, cmp-*, LuaSnip, friendly-snippets, cmp-tabnine | `vim.lsp.completion` + `'autocomplete'` + `vim.snippet`, `<Tab>` accepts |
-| lsp_signature.nvim | `<C-s>` signature help in insert mode |
-| inc-rename.nvim | `grn` / `<F2>` (rename highlights the symbol) |
-| Comment.nvim, nvim-ts-context-commentstring | `gc` / `gcc` (treesitter-aware) |
+| nvim-cmp, cmp-*, LuaSnip, friendly-snippets, cmp-tabnine | `vim.lsp.completion` + `'autocomplete'` + `vim.snippet`; the old keys (`<Tab>`/`<CR>` accept, `<C-j>`/`<C-k>`, `<C-Space>`, `<C-d>`/`<C-u>` docs) are mapped again. Popup only in LSP buffers; no path / Tabnine source |
+| lsp_signature.nvim | `<C-s>` signature help in insert mode (on demand, not shown automatically while typing) |
+| inc-rename.nvim | `<leader>r` / `grn` / `<F2>` (rename highlights the symbol, no live preview of other occurrences) |
+| Comment.nvim, nvim-ts-context-commentstring | `gc` / `gcc` (treesitter-aware), plus `gco` / `gcO` / `gcA` in `core/keymaps.lua`; no block comments (`gb`) |
 | mini.bracketed | `[q ]q [b ]b [d ]d ...` default mappings |
-| windline.nvim, lsp-progress.nvim | default statusline: diagnostics, LSP progress, busy |
-| neo-tree.nvim | builtin `dir` browser (0.13): `-`, `<leader>f` |
+| windline.nvim, lsp-progress.nvim | default statusline (diagnostics, LSP progress, busy) with the git branch prepended; mode is shown by 'showmode' |
+| neo-tree.nvim | builtin `dir` browser (0.13, read-only, no tree sidebar): `-`, `<leader>f` toggles |
 | telescope-undo.nvim | `:Undotree` (`<leader>u`) |
 | FTerm.nvim | `:terminal` in a float (`lua/core/term.lua`) |
-| indent-blankline.nvim | `'listchars'` `leadmultispace` guides |
-| local-highlight.nvim | LSP `documentHighlight` on `CursorHold` |
-| neoscroll.nvim | `'smoothscroll'` |
+| indent-blankline.nvim | `'listchars'` `leadmultispace` guides (not drawn on blank lines) |
+| local-highlight.nvim | LSP `documentHighlight` on `CursorHold` (only in buffers with an LSP server) |
 | vim-markdown | builtin markdown treesitter highlighting |
 | formatter.nvim | `lua/core/format.lua` (stylua) + `vim.lsp.buf.format` |
 | alpha-nvim | `<leader>o` recent files |
 | rustaceanvim | `rust_analyzer` from nvim-lspconfig |
 | custom gomod ftdetect/syntax | builtin `gomod` filetype |
 
-Dropped as coding-only (an agent does this now): nvim-dap and friends,
+Dropped (no builtin equivalent; coding-oriented or cosmetic): neoscroll.nvim (scroll animation), nvim-dap and friends,
 nvim-spectre, hop.nvim, vim-easy-align, nvim-surround, vim-repeat,
 nvim-autopairs, nvim-lint, crates.nvim, vim-gomodifytags, vim-go-impl,
 nvim-colorizer, nvim-miniyank, clipboard-image, todo-comments, nvim-bqf,
@@ -119,11 +118,15 @@ vala.vim, ron.vim, sainnhe/edge.
 
 Leader is `<Space>`. Builtin LSP defaults are kept: `K`, `grn`, `gra`, `grr`,
 `gri`, `grt`, `grx`, `gO`, `<C-s>`, visual `an`/`in` (incremental selection); multicursor: `Q`, `<C-LeftMouse>`.
+The old LSP keys are kept too: `gr` (waits 'timeoutlen' for `grn`/`grr`/...), `gi`, `g0`, `gW`, `<leader>D`, `<leader>c`, `<leader>r`, `<leader>wa`/`wr`/`wl`.
 
 | Key | Action |
 | --- | --- |
 | `<Tab>` (insert) | accept completion (first item if none selected); else next snippet placeholder |
 | `<C-j>` / `<C-k>` (insert) | next / previous completion item |
+| `<CR>` (insert) | accept completion (first item if none selected), otherwise newline |
+| `<C-Space>` / `<C-d>` `<C-u>` (insert) | trigger completion / scroll its documentation |
+| `gco` / `gcO` / `gcA` | add comment below / above / at end of line |
 | `<leader><leader>` | find files |
 | `<leader>g` / `<leader>*` | live grep / grep word under cursor |
 | `<leader>b` / `<leader>o` | buffers / recent files |
@@ -136,10 +139,10 @@ Leader is `<Space>`. Builtin LSP defaults are kept: `K`, `grn`, `gra`, `grr`,
 | `-` / `<leader>f` | parent directory / current file's directory |
 | `<leader>u` | undo tree |
 | `gd` / `gD` / `<2-LeftMouse>` | definition / declaration / definition |
-| `<leader>a` / `<F2>` | code action / rename |
+| `<leader>a` / `<F2>` `<leader>r` | code action / rename |
 | `<leader>F` | format buffer (on save only for go, rust, lua) |
 | `<leader>ih` | toggle inlay hints |
-| `<leader>md` | markdown preview |
+| `<leader>md` / `<M-s>` | markdown preview / stop |
 | `<A-i>` / `<A-j>` | floating shell / gitui |
 | `<leader>cp` | copy relative file path |
 | `<leader>y` / `<leader>p` | yank to / paste from system clipboard |
