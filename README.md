@@ -7,7 +7,7 @@ in Neovim: **reading code, reviewing what changed, and editing config files**.
 It leans on what Neovim ships and keeps a short plugin list.
 
 * Neovim **0.13+ only** (no compatibility code for older versions)
-* Linux first; macOS works (the IME plugin is skipped without `fcitx5-remote`)
+* Linux and macOS, same config, no per-OS branches beyond tool detection
 
 ## Installation
 
@@ -20,6 +20,28 @@ External tools: `git`, `rg`, `fd` (telescope), `tree-sitter` CLI and a C compile
 (nvim-treesitter `main` builds parsers), `pnpm` (markdown-preview), `stylua`
 (Lua formatting). Language servers are enabled only when their executable is
 on `PATH` (see `lua/lsp.lua`); `make lang_go`, `make lang_lua`, ... install them.
+Without the `tree-sitter` CLI, startup prints one warning and highlighting falls
+back to regex syntax for those filetypes.
+
+```shell
+# Fedora
+sudo dnf install -y neovim git ripgrep fd-find tree-sitter-cli gcc
+# macOS (Homebrew)
+brew install neovim git ripgrep fd tree-sitter-cli pnpm stylua
+brew install laishulu/homebrew/macism   # optional: input method switching
+```
+
+Platform notes:
+
+* Input method switching (vim-barbaric) is enabled when `fcitx5-remote` (Linux)
+  or `macism` (macOS) is found, and skipped otherwise.
+* Clipboard uses the builtin providers (`wl-copy`/`xclip` on Linux, `pbcopy` on
+  macOS, OSC 52 over SSH).
+* `<A-i>` / `<A-j>` need the terminal to send Option as Meta on macOS
+  (iTerm2: Profiles → Keys → "Esc+"; Ghostty: `macos-option-as-alt = true`;
+  Terminal.app: "Use Option as Meta key").
+* Dependency sources opened read-only follow `RUSTUP_HOME`, `CARGO_HOME`,
+  `GOMODCACHE` / `GOPATH`, defaulting to `~/.rustup`, `~/.cargo`, `~/go/pkg/mod`.
 
 Optional: set an intelephense licence key in your shell rc
 
