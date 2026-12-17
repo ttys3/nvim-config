@@ -160,7 +160,7 @@ check:
 
 # parsers are installed by lua/plugins.lua on startup; this force-updates them
 ts:
-	nvim --headless -c "TSUpdate" -c "qa"
+	nvim --headless -c "lua require('nvim-treesitter').update({}, { summary = true }):wait(300000)" -c "qa"
 
 ts-cli:
 	git clone https://github.com/tree-sitter/tree-sitter.git
@@ -338,7 +338,7 @@ nvim/install:
 	@echo "==> Updating treesitter..."
 	# update treesitter to avoid errors like:
 	# Error executing lua: treesitter/query.lua:252: Query error at 5:8. Invalid node type "string_content"
-	nvim -i NONE -c "TSUpdateSync" -c "qa"
+	nvim --headless -i NONE -c "lua require('nvim-treesitter').update({}, { summary = true }):wait(300000)" -c "qa"
 	
 	@echo "==> Neovim installation completed successfully"
 
