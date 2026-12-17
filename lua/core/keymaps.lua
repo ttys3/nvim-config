@@ -22,6 +22,38 @@ map("i", "<A-l>", "<Right>")
 map("i", "<C-h>", "<Left>")
 map("i", "<C-l>", "<Right>")
 
+-- completion popup (like the old nvim-cmp setup):
+--   <Tab>        accept the selected item, or the first one if none is selected.
+--                Only an accept (= <C-y>) applies LSP auto-imports and expands snippets.
+--   <C-j>/<C-k>  move through the items
+-- Without a popup, <Tab>/<S-Tab> jump between snippet placeholders (the builtin
+-- default this overrides) or insert a tab.
+local pum = function()
+	return vim.fn.pumvisible() == 1
+end
+map({ "i", "s" }, "<Tab>", function()
+	if pum() then
+		return vim.fn.complete_info({ "selected" }).selected == -1 and "<C-n><C-y>" or "<C-y>"
+	elseif vim.snippet.active { direction = 1 } then
+		return "<Cmd>lua vim.snippet.jump(1)<CR>"
+	end
+	return "<Tab>"
+end, { expr = true, silent = true, desc = "Accept completion / next snippet placeholder" })
+map({ "i", "s" }, "<S-Tab>", function()
+	if pum() then
+		return "<C-p>"
+	elseif vim.snippet.active { direction = -1 } then
+		return "<Cmd>lua vim.snippet.jump(-1)<CR>"
+	end
+	return "<S-Tab>"
+end, { expr = true, silent = true, desc = "Previous completion item / snippet placeholder" })
+map("i", "<C-j>", function()
+	return pum() and "<C-n>" or "<C-j>"
+end, { expr = true, desc = "Next completion item" })
+map("i", "<C-k>", function()
+	return pum() and "<C-p>" or "<C-k>"
+end, { expr = true, desc = "Previous completion item" })
+
 -- windows
 map("n", "<leader>vs", "<C-w>v<C-w>l", { desc = "Vertical split" })
 map("n", "<leader>hs", "<C-w>s", { desc = "Horizontal split" })
