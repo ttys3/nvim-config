@@ -64,6 +64,8 @@ local specs = {
 	gh "sindrets/diffview.nvim",
 	gh "ruifm/gitlinker.nvim",
 	gh "iamcco/markdown-preview.nvim",
+	gh "windwp/nvim-autopairs",
+	gh "kylechui/nvim-surround",
 }
 -- input method: back to the Normal-mode input source when leaving insert mode.
 -- Linux: fcitx5. macOS: macism (`brew install laishulu/homebrew/macism`); barbaric
@@ -80,6 +82,15 @@ if ime then
 end
 
 vim.pack.add(specs, { confirm = false })
+
+---------------------------------------------------------------------------
+-- editing: bracket pairs, surround (ys / cs / ds)
+---------------------------------------------------------------------------
+local npairs = require "nvim-autopairs"
+-- <CR> is mapped in core/keymaps.lua (completion accept first, then autopairs_cr)
+npairs.setup { check_ts = true, map_cr = false }
+npairs.add_rules(require "nvim-autopairs.rules.endwise-lua")
+require("nvim-surround").setup {}
 
 -- builtin optional packages
 vim.cmd.packadd "nvim.undotree"

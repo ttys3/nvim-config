@@ -56,10 +56,12 @@ end, { expr = true, desc = "Previous completion item" })
 -- <CR> accepts like nvim-cmp's `confirm { select = true }`
 map("i", "<CR>", function()
 	if pum() then
-		return vim.fn.complete_info({ "selected" }).selected == -1 and "<C-n><C-y>" or "<C-y>"
+		return vim.keycode(vim.fn.complete_info({ "selected" }).selected == -1 and "<C-n><C-y>" or "<C-y>")
 	end
-	return "<CR>"
-end, { expr = true, desc = "Accept completion / newline" })
+	local ok, npairs = pcall(require, "nvim-autopairs")
+	-- autopairs_cr() already returns termcodes: `{|}` + <CR> opens an indented line between the pair
+	return ok and npairs.autopairs_cr() or vim.keycode "<CR>"
+end, { expr = true, replace_keycodes = false, desc = "Accept completion / newline" })
 map("i", "<C-Space>", function()
 	if #vim.lsp.get_clients { bufnr = 0, method = "textDocument/completion" } > 0 then
 		vim.lsp.completion.get()
