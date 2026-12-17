@@ -123,8 +123,10 @@ autocmd("FileType", {
 	group = augroup "prose",
 	pattern = { "markdown", "text", "gitcommit" },
 	callback = function()
-		vim.wo.wrap = true
-		vim.wo.list = false
+		-- `:setlocal` semantics: vim.wo.x = (`:set`) would also change the global value and
+		-- leak into every buffer opened later in this window or in a new split
+		vim.wo[0][0].wrap = true
+		vim.wo[0][0].list = false
 	end,
 })
 
