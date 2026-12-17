@@ -18,9 +18,10 @@ local function open_float(buf, scale)
 	})
 end
 
---- Toggle a named floating terminal running `cmd` (default: 'shell').
+--- Toggle a named floating terminal running `cmd` (default: the user's $SHELL;
+--- 'shell' is forced to sh for fish users, see core/options.lua).
 ---@param name string
----@param cmd string?
+---@param cmd string|string[]?
 ---@param scale number? fraction of the editor size
 function M.toggle(name, cmd, scale)
 	local t = terms[name] or {}
@@ -38,7 +39,8 @@ function M.toggle(name, cmd, scale)
 	end
 	t.win = open_float(t.buf, scale or 0.8)
 	if fresh then
-		vim.fn.jobstart(cmd or vim.o.shell, {
+		local shell = vim.env.SHELL
+		vim.fn.jobstart(cmd or (shell and shell ~= "" and { shell }) or vim.o.shell, {
 			term = true,
 			on_exit = function()
 				-- close the float when the program exits (e.g. quitting gitui)
