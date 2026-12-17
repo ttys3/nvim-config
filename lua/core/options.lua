@@ -19,30 +19,32 @@ opt.fileformats = "unix,dos,mac"
 -- UI
 opt.number = true
 opt.cursorline = true
-opt.signcolumn = "yes"
-opt.laststatus = 3 -- one global statusline (the builtin one shows diagnostics + LSP progress)
+opt.signcolumn = "yes:2" -- two columns: git signs and diagnostics do not hide each other
+opt.laststatus = 2
 opt.winborder = "rounded" -- border for all floats: hover, signature, diagnostics
 opt.pumborder = "rounded"
 opt.pummaxwidth = 80
 opt.colorcolumn = "+1"
 opt.textwidth = 160
 opt.list = true
-opt.listchars = { tab = "│ ", trail = "•", extends = "❯", precedes = "❮", nbsp = "␣" }
+opt.listchars = { tab = "│ ", trail = "•", extends = "❯", precedes = "❮", nbsp = "␣", space = "⋅", eol = "↴" }
 opt.wrap = false
 opt.linebreak = true
 opt.breakindent = true
 opt.showbreak = "↪ "
 opt.smoothscroll = true
-opt.scrolloff = 4
+opt.scrolloff = 1
+opt.scrolljump = 5
 opt.splitbelow = true
 opt.splitright = true
 opt.inccommand = "split"
 opt.confirm = true
 opt.mouse = "a"
+opt.cmdheight = 2
 opt.shortmess:append "c"
 
 -- timing: CursorHold drives LSP document highlight and diagnostics `current_line`
-opt.updatetime = 250
+opt.updatetime = 100
 opt.timeoutlen = 300
 
 -- search
@@ -57,6 +59,9 @@ end
 -- buffers reload as soon as an AI agent (or anything else) rewrites the file.
 opt.undofile = true
 opt.swapfile = false
+opt.backup = true
+opt.backupdir = vim.fn.stdpath "data" .. "/backup//" -- `//`: full path in the name, no collisions
+vim.fn.mkdir(vim.o.backupdir, "p")
 
 -- indentation defaults (per-filetype overrides in core/autocmds.lua)
 opt.expandtab = true
@@ -83,6 +88,9 @@ opt.wildignorecase = true
 if vim.o.shell:match "fish$" then
 	opt.shell = "sh"
 end
+
+-- builtin statusline (file, diagnostics, LSP progress, ruler) with the git branch in front
+opt.statusline = "%{get(b:, 'gitsigns_head', '') != '' ? '  ' . b:gitsigns_head . ' ' : ''}" .. vim.o.statusline
 
 -- experimental redesigned message/cmdline UI: no more "Press ENTER" prompts
 require("vim._core.ui2").enable {}
