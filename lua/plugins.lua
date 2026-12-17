@@ -145,7 +145,13 @@ vim.api.nvim_create_autocmd("FileType", {
 		if not pcall(vim.treesitter.start, args.buf) then
 			return -- no parser for this filetype: keep regex syntax
 		end
-		vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+		-- treesitter indent only where an indents query exists. nvim-treesitter ships queries only
+		-- for parsers it installs, so the bundled ones (lua, c, vim, markdown, ...) have none and
+		-- would indent every new line to column 0; they keep the filetype's indent script
+		local lang = vim.treesitter.language.get_lang(vim.bo[args.buf].filetype)
+		if lang and #vim.treesitter.query.get_files(lang, "indents") > 0 then
+			vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+		end
 	end,
 })
 
