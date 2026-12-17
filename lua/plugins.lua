@@ -20,13 +20,34 @@ vim.api.nvim_create_autocmd("PackChanged", {
 		if kind ~= "install" and kind ~= "update" then
 			return
 		end
+		-- headless (`make pack/q`) quits right after the update: finish the build first
+		local headless = #vim.api.nvim_list_uis() == 0
 		if name == "markdown-preview.nvim" then
-			vim.system({ "pnpm", "install" }, { cwd = ev.data.path .. "/app" })
+			-- node deps via pnpm, otherwise the plugin's prebuilt binary (needs curl or wget)
+			local app = ev.data.path .. "/app"
+			local cmd = { "pnpm", "install" }
+			if vim.fn.executable "pnpm" == 0 then
+				local version = vim.json.decode(table.concat(vim.fn.readfile(ev.data.path .. "/package.json"), "\n")).version
+				cmd = { "bash", "./install.sh", "v" .. version }
+			end
+			local job = vim.system(cmd, { cwd = app }, function(res)
+				if res.code ~= 0 then
+					vim.schedule(function()
+						vim.notify(("markdown-preview: `%s` failed in %s:\n%s"):format(table.concat(cmd, " "), app, vim.trim(res.stderr or "")), vim.log.levels.ERROR)
+					end)
+				end
+			end)
+			if headless then
+				job:wait()
+			end
 		elseif name == "nvim-treesitter" and kind == "update" then
 			if not ev.data.active then
 				vim.cmd.packadd "nvim-treesitter"
 			end
-			vim.cmd "TSUpdate"
+			local task = require("nvim-treesitter").update({}, { summary = true })
+			if headless then
+				task:wait(300000)
+			end
 		end
 	end,
 })
