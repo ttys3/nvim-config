@@ -158,31 +158,30 @@ linter:
 check:
 	nvim -i NONE -c "checkhealth"
 
+# parsers are installed by lua/plugins.lua on startup; this force-updates them
 ts:
-	nvim -i NONE -c "TSUninstall all" -c "qa"
-	nvim -i NONE -c "TSInstallFromGrammar query c go rust php python lua json toml vue css html bash"
+	nvim --headless -c "TSUpdate" -c "qa"
 
 ts-cli:
 	git clone https://github.com/tree-sitter/tree-sitter.git
 	cd tree-sitter && cargo install .
 
-pack/p:
-	nvim -i NONE -c "PackerCompile profile=true" -c "PackerProfile"
-
-pack/s:
-	nvim -i NONE -c "PackerSync" -c "PackerCompile"
-
-pack/i:
-	nvim -i NONE -c "PackerInstall" -c "PackerCompile"
-
-pack/c:
-	nvim -i NONE -c "PackerCompile" -c "qa"
-
+# plugins are managed by the builtin vim.pack, revisions pinned in nvim-pack-lock.json
+# review and confirm updates interactively
 pack/u:
-	nvim -i NONE -c "PackerUpdate"
+	nvim -c "packupdate"
 
+# apply all updates without review
 pack/q:
-	nvim -i NONE -c "PackerUpdate" -c "qa"
+	nvim --headless -c "packupdate!" -c "qa"
+
+# install exactly the revisions from nvim-pack-lock.json (e.g. after git pull)
+pack/sync:
+	nvim -c "packupdate ++lockfile"
+
+# delete plugins no longer listed in lua/plugins.lua
+pack/clean:
+	nvim --headless -c "packdel ++all" -c "qa"
 
 lua/ubuntu:
 	sudo apt-get install -y libluajit-5.1-dev liblua5.1-0-dev
@@ -305,10 +304,6 @@ image:
 		sudo chmod 600 /etc/containers/auth.json
 	sudo BUILDAH_FORMAT=docker BUILDAH_LAYERS=true podman build -t neovim .
 
-packer:
-	git clone https://github.com/wbthomason/packer.nvim \
-	~/.local/share/nvim/site/pack/packer/opt/packer.nvim
-
 install:
 	ansible-playbook -K ./nvim-fedora.yaml
 
@@ -375,9 +370,6 @@ symlink/ubuntu:
 	# pure all before debug problems
 purge:
 	rm -rf ~/.local/share/nvim && mkdir ~/.local/share/nvim && rm -rf ~/.cache/nvim && mkdir ~/.cache/nvim && rm -rf rm -rf /tmp/site
-	# curl -fLo $$HOME/.local/share/nvim/site/autoload/plug.vim --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
-	# https://github.com/wbthomason/packer.nvim
-	# git clone https://github.com/wbthomason/packer.nvim ~/.local/share/nvim/site/pack/packer/start/packer.nvim
 
 # take screenshot of statusline
 bar:
