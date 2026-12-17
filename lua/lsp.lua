@@ -131,10 +131,21 @@ local servers = {
 	"yamlls",
 }
 
+-- nvim-lspconfig defines these with a function `cmd` (prefers <root>/node_modules/.bin,
+-- falls back to PATH), so their executable cannot be read from the config
+local fn_cmd_exe = {
+	cssls = "vscode-css-language-server",
+	html = "vscode-html-language-server",
+	jsonls = "vscode-json-language-server",
+	ts_ls = "typescript-language-server",
+	yamlls = "yaml-language-server",
+}
+
 local available = vim.tbl_filter(function(name)
 	local cmd = (vim.lsp.config[name] or {}).cmd
-	-- a function cmd (e.g. RPC over a socket) cannot be checked up front
-	return type(cmd) ~= "table" or vim.fn.executable(cmd[1]) == 1
+	local exe = type(cmd) == "table" and cmd[1] or fn_cmd_exe[name]
+	-- any other function cmd (e.g. RPC over a socket) cannot be checked up front
+	return exe == nil or vim.fn.executable(exe) == 1
 end, servers)
 vim.lsp.enable(available)
 
