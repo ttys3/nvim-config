@@ -44,14 +44,18 @@ local specs = {
 	gh "ruifm/gitlinker.nvim",
 	gh "iamcco/markdown-preview.nvim",
 }
-local has_fcitx = vim.fn.executable "fcitx5-remote" == 1
-if has_fcitx then
-	-- input method: switch fcitx5 to English when leaving insert mode
+-- input method: back to the Normal-mode input source when leaving insert mode.
+-- Linux: fcitx5. macOS: macism (`brew install laishulu/homebrew/macism`); barbaric
+-- detects it and uses the input source active at startup as the Normal-mode one.
+local ime = vim.fn.executable "fcitx5-remote" == 1 and "fcitx" or vim.fn.executable "macism" == 1 and "macism" or nil
+if ime then
 	table.insert(specs, gh "rlue/vim-barbaric")
-	vim.g.barbaric_ime = "fcitx"
-	vim.g.barbaric_default = 0
+	vim.g.barbaric_ime = ime
 	vim.g.barbaric_scope = "buffer"
-	vim.g.barbaric_fcitx_cmd = "fcitx5-remote"
+	if ime == "fcitx" then
+		vim.g.barbaric_default = 0
+		vim.g.barbaric_fcitx_cmd = "fcitx5-remote"
+	end
 end
 
 vim.pack.add(specs, { confirm = false })
@@ -97,7 +101,21 @@ local ts_parsers = {
 	"yaml",
 	-- c, lua, vim, vimdoc, query, markdown, markdown_inline, diff ship with Neovim
 }
-require("nvim-treesitter").install(ts_parsers) -- async, no-op when already installed
+-- building parsers needs the tree-sitter CLI and a C compiler (`brew install tree-sitter-cli`
+-- on macOS); without them, say so once instead of failing for every parser
+do
+	local installed = require("nvim-treesitter").get_installed()
+	local missing = vim.tbl_filter(function(lang)
+		return not vim.list_contains(installed, lang)
+	end, ts_parsers)
+	if #missing > 0 then
+		if vim.fn.executable "tree-sitter" == 1 then
+			require("nvim-treesitter").install(missing) -- async
+		else
+			vim.notify(("treesitter: %d parsers not installed, `tree-sitter` CLI not found"):format(#missing), vim.log.levels.WARN)
+		end
+	end
+end
 vim.treesitter.language.register("hcl", "nomad")
 
 vim.api.nvim_create_autocmd("FileType", {
