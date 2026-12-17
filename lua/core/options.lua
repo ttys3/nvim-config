@@ -49,7 +49,9 @@ opt.timeoutlen = 300
 opt.ignorecase = true
 opt.smartcase = true
 -- the builtin default is `rg --vimgrep -uu`, which also searches ignored/hidden files
-opt.grepprg = "rg --vimgrep --smart-case --follow"
+if vim.fn.executable "rg" == 1 then
+	opt.grepprg = "rg --vimgrep --smart-case --follow"
+end
 
 -- files. 'autoread' is on by default and, since 0.13, backed by fs watchers:
 -- buffers reload as soon as an AI agent (or anything else) rewrites the file.

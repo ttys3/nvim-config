@@ -52,12 +52,17 @@ autocmd("BufReadPost", {
 })
 
 -- open dependency sources read-only: reading them is fine, editing them is always a mistake
-local protected = vim.tbl_map(vim.fs.normalize, {
-	"~/.rustup/toolchains/",
-	"~/.cargo/git/",
-	"~/.cargo/registry/",
-	"~/go/pkg/mod/",
-})
+-- honour RUSTUP_HOME / CARGO_HOME / GOMODCACHE / GOPATH, same defaults on Linux and macOS
+local env_dir = function(var, default)
+	return vim.fs.normalize(os.getenv(var) or default)
+end
+local rustup, cargo = env_dir("RUSTUP_HOME", "~/.rustup"), env_dir("CARGO_HOME", "~/.cargo")
+local protected = {
+	rustup .. "/toolchains/",
+	cargo .. "/git/",
+	cargo .. "/registry/",
+	env_dir("GOMODCACHE", env_dir("GOPATH", "~/go") .. "/pkg/mod") .. "/",
+}
 autocmd("BufReadPost", {
 	group = augroup "protect_deps",
 	callback = function(args)
